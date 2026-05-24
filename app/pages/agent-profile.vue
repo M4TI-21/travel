@@ -4,6 +4,9 @@ import ManageUsers from "~/components/agent-profile/ManageUsers.vue";
 import Footer from "~/components/Footer.vue";
 import Navbar from "~/components/Navbar.vue";
 import UserDetails from "~/components/profile/UserDetails.vue";
+import CreateUserPanel from "~/components/agent-profile/CreateUserPanel.vue";
+
+const isCreateUserVisible = ref<boolean>(false);
 </script>
 
 <template>
@@ -17,12 +20,16 @@ import UserDetails from "~/components/profile/UserDetails.vue";
         </div>
 
         <div class="md:col-span-3 flex flex-col gap-8">
-          <ManageUsers />
-
+          <ManageUsers @open-create-user="isCreateUserVisible = true" />
           <ManageItineraries />
         </div>
       </div>
     </main>
+
+    <CreateUserPanel
+      v-if="isCreateUserVisible"
+      @close="isCreateUserVisible = false"
+    />
 
     <Footer />
   </div>

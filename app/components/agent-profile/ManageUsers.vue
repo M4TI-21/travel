@@ -1,12 +1,27 @@
 <script setup lang="ts">
 const users = ref<any[]>([{ id: 1, name: "John Doe", city: "Gdańsk" }]);
+
+// Definiujemy emitowane zdarzenie
+const emit = defineEmits<{
+  (e: "openCreateUser"): void;
+}>();
 </script>
 
 <template>
   <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-    <div class="mb-6">
-      <h3 class="text-xl font-bold text-gray-900 mb-4">Manage Users</h3>
-      <InputText placeholder="Search users by name..." class="w-full" />
+    <div
+      class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
+    >
+      <div>
+        <h3 class="text-xl font-bold text-gray-900 mb-4">Manage Users</h3>
+        <InputText placeholder="Search users by name..." class="w-full" />
+      </div>
+
+      <Button
+        label="Create user"
+        icon="pi pi-plus"
+        @click="emit('openCreateUser')"
+      />
     </div>
 
     <div class="flex flex-col gap-3">
@@ -25,8 +40,7 @@ const users = ref<any[]>([{ id: 1, name: "John Doe", city: "Gdańsk" }]);
           <div class="flex flex-col">
             <span class="font-bold text-gray-900">{{ user.name }}</span>
             <span class="text-xs text-gray-500 flex items-center gap-1">
-              <i class="pi pi-map-marker text-[10px]"></i>
-              {{ user.city }}
+              <i class="pi pi-map-marker text-[10px]"></i> {{ user.city }}
             </span>
           </div>
         </div>
@@ -37,7 +51,6 @@ const users = ref<any[]>([{ id: 1, name: "John Doe", city: "Gdańsk" }]);
             severity="secondary"
             text
             rounded
-            aria-label="Add to group"
             v-tooltip.top="'Add to group'"
           />
           <Button
@@ -45,7 +58,6 @@ const users = ref<any[]>([{ id: 1, name: "John Doe", city: "Gdańsk" }]);
             severity="danger"
             text
             rounded
-            aria-label="Delete user"
             v-tooltip.top="'Delete user'"
           />
         </div>
