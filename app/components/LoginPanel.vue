@@ -38,7 +38,6 @@ const handleLogin = async () => {
 
     if (user) {
       emit("close");
-      return await navigateTo("/profile", { replace: true });
     }
   } catch (error: any) {
     console.error(error);
@@ -65,15 +64,12 @@ const handleRegister = async () => {
 
     if (error) throw error;
 
-    // Przekierowanie po udanej rejestracji (zgodnie z instrukcją)
     if (data.user) {
       emit("close");
-      return await navigateTo("/profile", { replace: true });
     }
   } catch (error: any) {
     console.error(error);
 
-    // Obsługa popularnego błędu rejestracji
     if (error.message === "User already registered") {
       errorMessage.value = "An account with this email already exists.";
     } else {
