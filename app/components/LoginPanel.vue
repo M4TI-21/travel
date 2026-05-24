@@ -8,16 +8,14 @@ const password = ref<string>("");
 const loading = ref<boolean>(false);
 const errorMessage = ref<string | null>(null);
 
-// Nowa zmienna sterująca trybem formularza (logowanie vs rejestracja)
 const isRegisterMode = ref<boolean>(false);
 
 const supabase = useSupabaseClient();
 
-// Funkcja do przełączania trybu i resetowania błędów
 const toggleMode = () => {
   isRegisterMode.value = !isRegisterMode.value;
   errorMessage.value = null;
-  password.value = ""; // Czyścimy hasło dla bezpieczeństwa przy przełączaniu
+  password.value = "";
 };
 
 const handleLogin = async () => {
@@ -60,6 +58,11 @@ const handleRegister = async () => {
     const { data, error } = await supabase.auth.signUp({
       email: email.value.trim(),
       password: password.value,
+      options: {
+        data: {
+          role: "client",
+        },
+      },
     });
 
     if (error) throw error;
