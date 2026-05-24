@@ -1,0 +1,32 @@
+services:
+  #Frontend
+  nuxt-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: travel-nuxt
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    networks:
+      - travel-network
+    depends_on:
+      - node-api
+
+  #Backend + Database
+  node-api:
+    image: node:18-alpine
+    container_name: travel-api
+    working_dir: /api
+    volumes:
+      - ./api:/api
+    command: sh -c "npm init -y && npm install express cors && node server.js"
+    ports:
+      - "4000:4000"
+    networks:
+      - travel-network
+
+networks:
+  travel-network:
+    driver: bridge
