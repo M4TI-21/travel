@@ -16,6 +16,11 @@ const handleSignOut = async () => {
     await navigateTo("/");
   }
 };
+
+const profileRoute = computed(() => {
+  const role = user.value?.user_metadata?.role;
+  return role === "agent" ? "/agent-profile" : "/profile";
+});
 </script>
 
 <template>
@@ -36,7 +41,7 @@ const handleSignOut = async () => {
         v-if="user"
         label="My Profile"
         text
-        @click="navigateTo('/profile')"
+        @click="navigateTo(profileRoute)"
       />
 
       <Button
