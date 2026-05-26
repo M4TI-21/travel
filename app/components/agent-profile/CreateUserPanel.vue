@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { createClient } from "@supabase/supabase-js";
 
 const emit = defineEmits<{
   (e: "close"): void;
+  (e: "created"): void;
 }>();
 
 const email = ref<string>("");
@@ -11,42 +11,44 @@ const password = ref<string>("");
 const loading = ref<boolean>(false);
 const errorMessage = ref<string | null>(null);
 
-// Pobieramy publiczne zmienne środowiskowe Nuxta
-const config = useRuntimeConfig();
-
 const handleCreateUser = async () => {
   errorMessage.value = null;
   loading.value = true;
 
   try {
-    // TWORZYMY TYMCZASOWEGO KLIENTA: persistSession: false sprawia,
-    // że rejestracja nie wyloguje obecnie zalogowanego agenta.
-    const tempSupabase = createClient(
-      config.public.supabase.url,
-      config.public.supabase.key,
-      {
-        auth: {
-          persistSession: false,
-        },
-      },
-    );
+    const supabase = useSupabaseClient();
 
-    const { error } = await tempSupabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: email.value.trim(),
       password: password.value,
-      options: {
-        data: {
-          role: "client",
-        },
-      },
     });
 
     if (error) throw error;
 
-    // Sukces! Zamykamy panel
-    emit("close");
+    if (data.user) {
+      const { error: profileError } = await supabase.from("profiles").insert({
+        user_id: data.user.id,
+        email: email.value.trim(),
+        name: "",
+        surname: "",
+        date_of_birth: null,
+        city: "",
+        country: "",
+        gender: "",
+        role: "client",
+      } as any);
+
+      if (profileError) {
+        console.error("Failed to create empty profile:", profileError);
+        throw profileError;
+      }
+
+      emit("created");
+      emit("close");
+    }
   } catch (error: any) {
     console.error(error);
+
     if (error.message === "User already registered") {
       errorMessage.value = "An account with this email already exists.";
     } else {
