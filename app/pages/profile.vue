@@ -1,26 +1,14 @@
 <script setup lang="ts">
-import Footer from "~/components/Footer.vue";
-import Navbar from "~/components/Navbar.vue";
+import { ref } from "vue";
+import { useFetchProfile } from "~/composables/useFetchProfile";
+import EditProfileModal from "~/components/profile/EditProfileModal.vue";
+import UserGroups from "~/components/profile/UserGroups.vue";
 import TravelHistory from "~/components/profile/TravelHistory.vue";
 import UserDetails from "~/components/profile/UserDetails.vue";
-import UserGroups from "~/components/profile/UserGroups.vue";
-import { useFetchProfile } from "~/composables/useFetchProfile";
 
-const { profileData, profileRefresh, status } = useFetchProfile();
+const { profileData, profileLoading, profileRefresh } = useFetchProfile();
 
-const isProfileModalOpen = ref<boolean>(false);
-
-watch(
-  [status, profileData],
-  ([newStatus, newData]) => {
-    if (newStatus === "success" && !newData) {
-      isProfileModalOpen.value = true;
-    } else if (newData) {
-      isProfileModalOpen.value = false;
-    }
-  },
-  { immediate: true },
-);
+const isEditModalOpen = ref<boolean>(false);
 </script>
 
 <template>
@@ -30,20 +18,25 @@ watch(
     <main class="flex-grow max-w-7xl w-full mx-auto py-10 px-6">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 items-start">
         <div class="md:col-span-1 sticky top-24">
-          <UserDetails />
+          <UserDetails
+            @edit="isEditModalOpen = true"
+            :profileData="profileData ?? null"
+            :loading="profileLoading"
+          />
         </div>
 
         <div class="md:col-span-3 flex flex-col gap-8">
           <TravelHistory />
-
           <UserGroups />
         </div>
       </div>
     </main>
-    <CompleteProfileModal
-      v-if="isProfileModalOpen"
+
+    <EditProfileModal
+      v-if="isEditModalOpen"
+      :profile="profileData ?? null"
       @saved="profileRefresh"
-      @close="isProfileModalOpen = false"
+      @close="isEditModalOpen = false"
     />
 
     <Footer />

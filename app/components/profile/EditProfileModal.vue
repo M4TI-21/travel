@@ -1,25 +1,29 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import type Profile from "~/models/Profile";
+import { useUpdateProfile } from "~/composables/useUpdateProfile";
+
+const props = defineProps<{
+  profile: Profile | null;
+}>();
 
 const emit = defineEmits<{
   (e: "saved"): void;
   (e: "close"): void;
 }>();
 
-const supabase = useSupabaseClient();
-const user = useSupabaseUser();
+const { updateLoading, updateError, updateProfileData } = useUpdateProfile();
 
-const name = ref<string>("");
-const surname = ref<string>("");
-const dateOfBirth = ref<string>("");
-const city = ref<string>("");
-const country = ref<string>("");
-const gender = ref<string>("");
+const name = ref<string>(props.profile?.name || "");
+const surname = ref<string>(props.profile?.surname || "");
+const dateOfBirth = ref<string>(props.profile?.date_of_birth || "");
+const city = ref<string>(props.profile?.city || "");
+const country = ref<string>(props.profile?.country || "");
+const gender = ref<string>(props.profile?.gender || "");
 
-const loading = ref<boolean>(false);
 const errorMessage = ref<string | null>(null);
 
-const saveProfile = async () => {
+const handleUpdateProfile = async () => {
   errorMessage.value = null;
 
   if (
@@ -34,28 +38,22 @@ const saveProfile = async () => {
     return;
   }
 
-  loading.value = true;
+  // Korzystamy z composable przekazując obiekt
+  const result = await updateProfileData({
+    name: name.value.trim(),
+    surname: surname.value.trim(),
+    date_of_birth: dateOfBirth.value,
+    city: city.value.trim(),
+    country: country.value.trim(),
+    gender: gender.value,
+  });
 
-  try {
-    const { error } = await supabase.from("profiles").insert({
-      user_id: user.value?.id,
-      name: name.value.trim(),
-      surname: surname.value.trim(),
-      date_of_birth: dateOfBirth.value,
-      city: city.value.trim(),
-      country: country.value.trim(),
-      gender: gender.value,
-    } as any);
-
-    if (error) throw error;
-
+  if (result === "success") {
     emit("saved");
     emit("close");
-  } catch (error: any) {
-    console.error(error);
-    errorMessage.value = error.message || "An error occurred while saving.";
-  } finally {
-    loading.value = false;
+  } else {
+    // Jeśli poszło coś nie tak, wyświetlamy błąd z composable
+    errorMessage.value = updateError.value;
   }
 };
 </script>
@@ -63,19 +61,24 @@ const saveProfile = async () => {
 <template>
   <div
     class="fixed inset-0 z-[100] flex justify-center items-center px-4 bg-black/60 backdrop-blur-md"
+    @click.self="emit('close')"
   >
     <form
-      @submit.prevent="saveProfile"
+      @submit.prevent="handleUpdateProfile"
       class="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden"
     >
       <div class="p-6 md:p-8">
-        <div class="text-center mb-6">
+        <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold text-gray-800">
-            Complete Your Profile
+            Edit Personal Information
           </h2>
-          <p class="text-gray-500 text-sm mt-1">
-            Please provide your details to continue.
-          </p>
+          <Button
+            icon="pi pi-times"
+            text
+            rounded
+            severity="secondary"
+            @click="emit('close')"
+          />
         </div>
 
         <div
@@ -128,13 +131,16 @@ const saveProfile = async () => {
           </div>
         </div>
 
-        <Button
-          type="submit"
-          label="Save & Continue"
-          class="w-full mt-8"
-          size="large"
-          :loading="loading"
-        />
+        <div class="flex justify-end gap-3 mt-8 border-t border-gray-100 pt-4">
+          <Button
+            type="button"
+            label="Cancel"
+            severity="secondary"
+            text
+            @click="emit('close')"
+          />
+          <Button type="submit" label="Save Changes" :loading="updateLoading" />
+        </div>
       </div>
     </form>
   </div>
