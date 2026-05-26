@@ -5,7 +5,22 @@ import Footer from "~/components/Footer.vue";
 import Navbar from "~/components/Navbar.vue";
 import UserDetails from "~/components/profile/UserDetails.vue";
 import CreateUserPanel from "~/components/agent-profile/CreateUserPanel.vue";
+import { useFetchProfile } from "~/composables/useFetchProfile";
 
+const { profileData, status, profileRefresh } = useFetchProfile();
+const isProfileModalOpen = ref<boolean>(false);
+
+watch(
+  [status, profileData],
+  ([newStatus, newData]) => {
+    if (newStatus === "success" && !newData) {
+      isProfileModalOpen.value = true;
+    } else if (newData) {
+      isProfileModalOpen.value = false;
+    }
+  },
+  { immediate: true },
+);
 const isCreateUserVisible = ref<boolean>(false);
 </script>
 
@@ -29,6 +44,12 @@ const isCreateUserVisible = ref<boolean>(false);
     <CreateUserPanel
       v-if="isCreateUserVisible"
       @close="isCreateUserVisible = false"
+    />
+
+    <CompleteProfileModal
+      v-if="isProfileModalOpen"
+      @saved="profileRefresh"
+      @close="isProfileModalOpen = false"
     />
 
     <Footer />

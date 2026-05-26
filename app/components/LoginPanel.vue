@@ -60,7 +60,7 @@ const handleRegister = async () => {
       password: password.value,
       options: {
         data: {
-          role: "client",
+          role: "agent",
         },
       },
     });
@@ -69,6 +69,7 @@ const handleRegister = async () => {
 
     if (data.user) {
       emit("close");
+      return await navigateTo("/profile", { replace: true });
     }
   } catch (error: any) {
     console.error(error);
