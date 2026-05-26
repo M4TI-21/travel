@@ -5,6 +5,9 @@ import Footer from "~/components/Footer.vue";
 import Navbar from "~/components/Navbar.vue";
 import UserDetails from "~/components/profile/UserDetails.vue";
 import CreateUserPanel from "~/components/agent-profile/CreateUserPanel.vue";
+import { useFetchProfile } from "~/composables/useFetchProfile";
+
+const { profileData, status, profileRefresh } = useFetchProfile();
 
 const isCreateUserVisible = ref<boolean>(false);
 </script>

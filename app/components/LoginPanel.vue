@@ -68,7 +68,22 @@ const handleRegister = async () => {
     if (error) throw error;
 
     if (data.user) {
+      const { error: profileError } = await supabase.from("profiles").insert({
+        user_id: data.user.id,
+        name: "",
+        surname: "",
+        date_of_birth: null,
+        city: "",
+        country: "",
+        gender: "",
+      } as any);
+
+      if (profileError) {
+        console.error("Failed to create empty profile:", profileError);
+      }
+
       emit("close");
+      return await navigateTo("/profile", { replace: true });
     }
   } catch (error: any) {
     console.error(error);

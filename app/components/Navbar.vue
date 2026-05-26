@@ -7,11 +7,11 @@ const emit = defineEmits<{
 
 const user = useSupabaseUser();
 const supabase = useSupabaseClient();
+const route = useRoute();
 
 const handleSignOut = async () => {
   await supabase.auth.signOut();
 
-  const route = useRoute();
   if (route.path !== "/") {
     await navigateTo("/");
   }
