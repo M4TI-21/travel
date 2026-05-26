@@ -12,6 +12,26 @@ const emit = defineEmits<{
   (e: "close"): void;
 }>();
 
+const countries = ref<string[]>([]);
+const loadingCountries = ref<boolean>(true);
+
+onMounted(async () => {
+  try {
+    const data = await $fetch<any[]>(
+      "https://restcountries.com/v3.1/all?fields=name",
+    );
+
+    countries.value = data
+      .map((c) => c.name.common)
+      .sort((a, b) => a.localeCompare(b));
+  } catch (error) {
+    console.error("Failed to fetch countries:", error);
+    countries.value = ["Poland", "Germany", "United Kingdom", "United States"];
+  } finally {
+    loadingCountries.value = false;
+  }
+});
+
 const { updateLoading, updateError, updateProfileData } = useUpdateProfile();
 
 const name = ref<string>(props.profile?.name || "");
@@ -123,11 +143,24 @@ const handleUpdateProfile = async () => {
           </div>
           <div class="flex flex-col gap-1">
             <label class="text-sm font-semibold text-gray-700">City</label>
-            <InputText v-model="city" placeholder="Gdańsk" />
+            <InputText v-model="city" placeholder="Warsaw" />
           </div>
           <div class="flex flex-col gap-1">
             <label class="text-sm font-semibold text-gray-700">Country</label>
-            <InputText v-model="country" placeholder="Poland" />
+            <select
+              v-model="country"
+              :disabled="loadingCountries"
+              class="w-full text-sm border border-gray-300 rounded-md outline-0 py-2 px-3 focus:border-primary focus:ring-1 focus:ring-primary bg-white disabled:bg-gray-50 disabled:text-gray-400 transition-colors"
+            >
+              <option value="" disabled>
+                {{
+                  loadingCountries ? "Loading countries..." : "Select country"
+                }}
+              </option>
+              <option v-for="c in countries" :key="c" :value="c">
+                {{ c }}
+              </option>
+            </select>
           </div>
         </div>
 

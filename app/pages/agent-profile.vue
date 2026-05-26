@@ -6,9 +6,11 @@ import Navbar from "~/components/Navbar.vue";
 import UserDetails from "~/components/profile/UserDetails.vue";
 import CreateUserPanel from "~/components/agent-profile/CreateUserPanel.vue";
 import { useFetchProfile } from "~/composables/useFetchProfile";
+import EditProfileModal from "~/components/profile/EditProfileModal.vue";
 
-const { profileData, status, profileRefresh } = useFetchProfile();
+const { profileData, profileLoading, profileRefresh } = useFetchProfile();
 
+const isEditModalOpen = ref<boolean>(false);
 const isCreateUserVisible = ref<boolean>(false);
 </script>
 
@@ -19,7 +21,11 @@ const isCreateUserVisible = ref<boolean>(false);
     <main class="flex-grow max-w-7xl w-full mx-auto py-10 px-6">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 items-start">
         <div class="md:col-span-1 sticky top-24">
-          <UserDetails />
+          <UserDetails
+            @edit="isEditModalOpen = true"
+            :profileData="profileData ?? null"
+            :loading="profileLoading"
+          />
         </div>
 
         <div class="md:col-span-3 flex flex-col gap-8">
@@ -28,6 +34,13 @@ const isCreateUserVisible = ref<boolean>(false);
         </div>
       </div>
     </main>
+
+    <EditProfileModal
+      v-if="isEditModalOpen"
+      :profile="profileData ?? null"
+      @saved="profileRefresh"
+      @close="isEditModalOpen = false"
+    />
 
     <CreateUserPanel
       v-if="isCreateUserVisible"
