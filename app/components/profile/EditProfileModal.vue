@@ -5,6 +5,7 @@ import { useUpdateProfile } from "~/composables/useUpdateProfile";
 
 const props = defineProps<{
   profile: Profile | null;
+  targetUserId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -58,21 +59,23 @@ const handleUpdateProfile = async () => {
     return;
   }
 
-  // Korzystamy z composable przekazując obiekt
-  const result = await updateProfileData({
-    name: name.value.trim(),
-    surname: surname.value.trim(),
-    date_of_birth: dateOfBirth.value,
-    city: city.value.trim(),
-    country: country.value.trim(),
-    gender: gender.value,
-  });
+  const result = await updateProfileData(
+    {
+      name: name.value.trim(),
+      surname: surname.value.trim(),
+      date_of_birth: dateOfBirth.value,
+      city: city.value.trim(),
+      country: country.value.trim(),
+      gender: gender.value,
+      role: "client",
+    },
+    props.targetUserId,
+  );
 
   if (result === "success") {
     emit("saved");
     emit("close");
   } else {
-    // Jeśli poszło coś nie tak, wyświetlamy błąd z composable
     errorMessage.value = updateError.value;
   }
 };

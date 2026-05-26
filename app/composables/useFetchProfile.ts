@@ -24,8 +24,6 @@ export const useFetchProfile = () => {
 
       if (error) throw error;
 
-      console.log(data);
-
       return data as Profile;
     },
     {

@@ -7,8 +7,15 @@ import UserDetails from "~/components/profile/UserDetails.vue";
 import CreateUserPanel from "~/components/agent-profile/CreateUserPanel.vue";
 import { useFetchProfile } from "~/composables/useFetchProfile";
 import EditProfileModal from "~/components/profile/EditProfileModal.vue";
+import { useFetchAllUsers } from "~/composables/useFetchAllUsers";
 
 const { profileData, profileLoading, profileRefresh } = useFetchProfile();
+
+const { users, loading, refresh } = useFetchAllUsers();
+
+const handleUserCreated = async () => {
+  await refresh();
+};
 
 const isEditModalOpen = ref<boolean>(false);
 const isCreateUserVisible = ref<boolean>(false);
@@ -29,7 +36,11 @@ const isCreateUserVisible = ref<boolean>(false);
         </div>
 
         <div class="md:col-span-3 flex flex-col gap-8">
-          <ManageUsers @open-create-user="isCreateUserVisible = true" />
+          <ManageUsers
+            @open-create-user="isCreateUserVisible = true"
+            :users="users"
+            :loading="loading"
+          />
           <ManageItineraries />
         </div>
       </div>
@@ -45,6 +56,7 @@ const isCreateUserVisible = ref<boolean>(false);
     <CreateUserPanel
       v-if="isCreateUserVisible"
       @close="isCreateUserVisible = false"
+      @created="handleUserCreated"
     />
 
     <Footer />

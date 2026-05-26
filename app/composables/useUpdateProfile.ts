@@ -10,8 +10,6 @@ export function useUpdateProfile() {
     updateLoading.value = true;
     updateError.value = null;
 
-    console.log(payload);
-
     try {
       const { data: authData } = await supabase.auth.getUser();
       const { error } = await supabase

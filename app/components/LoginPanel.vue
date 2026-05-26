@@ -58,11 +58,6 @@ const handleRegister = async () => {
     const { data, error } = await supabase.auth.signUp({
       email: email.value.trim(),
       password: password.value,
-      options: {
-        data: {
-          role: "client",
-        },
-      },
     });
 
     if (error) throw error;
@@ -70,12 +65,14 @@ const handleRegister = async () => {
     if (data.user) {
       const { error: profileError } = await supabase.from("profiles").insert({
         user_id: data.user.id,
+        email: "",
         name: "",
         surname: "",
         date_of_birth: null,
         city: "",
         country: "",
         gender: "",
+        role: "client",
       } as any);
 
       if (profileError) {
