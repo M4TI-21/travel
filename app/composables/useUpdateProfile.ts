@@ -10,11 +10,10 @@ export function useUpdateProfile() {
     updateLoading.value = true;
     updateError.value = null;
 
-    try {
-      // Pobieramy ID bezpośrednio z sesji w ułamku sekundy przed zapisem,
-      // omijając problemy z reaktywnością Vue
-      const { data: authData } = await supabase.auth.getUser();
+    console.log(payload);
 
+    try {
+      const { data: authData } = await supabase.auth.getUser();
       const { error } = await supabase
         .from("profiles")
         .update(payload)

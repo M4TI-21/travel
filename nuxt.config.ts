@@ -35,4 +35,13 @@ export default defineNuxtConfig({
       },
     },
   },
+  app: {
+    head: {
+      title: "MMO Travel",
+      htmlAttrs: {
+        lang: "en",
+      },
+      link: [{ rel: "icon", type: "image/x-icon", href: "/logo.png" }],
+    },
+  },
 });

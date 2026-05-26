@@ -29,7 +29,7 @@ const profileRoute = computed(() => {
   >
     <NuxtLink to="/" class="flex items-center gap-2 cursor-pointer">
       <img draggable="false" src="/logo.png" class="h-12 select-none" />
-      <span class="text-xl font-semibold text-gray-800">Gdańsk Travel</span>
+      <span class="text-xl font-semibold text-gray-800">MMO Travel</span>
     </NuxtLink>
 
     <div class="hidden md:flex items-center gap-4">

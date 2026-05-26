@@ -5,7 +5,7 @@ CREATE TABLE profiles (
   surname TEXT,
   date_of_birth DATE,
   city TEXT,
-  poland BOOLEAN DEFAULT true,
+  country TEXT,
   gender TEXT
 );
 

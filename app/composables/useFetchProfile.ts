@@ -13,8 +13,6 @@ export const useFetchProfile = () => {
   } = useAsyncData<Profile | null>(
     "user-profile",
     async () => {
-      console.log("useAsyncData start. Obecny user:", user.value);
-
       if (!user.value) return null;
       const userId = user.value.sub;
 

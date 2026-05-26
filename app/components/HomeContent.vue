@@ -6,14 +6,13 @@
           >About Our Agency</span
         >
         <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mt-2 mb-6">
-          Discover the World with Gdańsk Travel
+          Discover the World with MMO Travel
         </h2>
         <p class="text-gray-600 leading-relaxed mb-4">
-          Welcome to Gdańsk Travel, your premier gateway to unforgettable
-          journeys and extraordinary adventures. Based in the beautiful,
-          historic seaside city of Gdańsk, we specialize in crafting customized
-          vacation packages, luxury cruises, and thrilling expeditions across
-          the globe.
+          Welcome to MMO Travel, your premier gateway to unforgettable journeys
+          and extraordinary adventures. Based in the beautiful, historic seaside
+          city of Gdańsk, we specialize in crafting customized vacation
+          packages, luxury cruises, and thrilling expeditions across the globe.
         </p>
         <p class="text-gray-600 leading-relaxed">
           Our mission is simple: to transform your travel dreams into reality
