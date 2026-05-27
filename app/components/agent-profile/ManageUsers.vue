@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type Profile from "~/models/Profile";
+
 const emit = defineEmits<{
   (e: "openCreateUser"): void;
+  (e: "openCreateGroupModal", selectedUserIds: string[]): void;
 }>();
 
 const props = defineProps<{
@@ -11,8 +13,30 @@ const props = defineProps<{
 }>();
 
 const searchQuery = ref("");
-
 const sortAlpha = ref<boolean>(true);
+
+const selectedUsers = ref<string[]>([]);
+
+const toggleUserSelection = (userId: string) => {
+  const index = selectedUsers.value.indexOf(userId);
+  if (index === -1) {
+    selectedUsers.value.push(userId);
+  } else {
+    selectedUsers.value.splice(index, 1);
+  }
+};
+
+const handleGroupCreationClick = () => {
+  emit("openCreateGroupModal", selectedUsers.value);
+};
+
+const clearSelection = () => {
+  selectedUsers.value = [];
+};
+
+defineExpose({
+  clearSelection,
+});
 
 const filteredUsers = computed(() => {
   let result = props.users || [];
@@ -48,7 +72,40 @@ const filteredUsers = computed(() => {
 </script>
 
 <template>
-  <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+  <div
+    class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative"
+  >
+    <div
+      v-if="selectedUsers.length > 0"
+      class="mb-6 p-4 bg-primary-50 border border-primary-100 rounded-xl flex items-center justify-between animate-fade-in"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="flex items-center justify-center w-8 h-8 rounded-full bg-primary-100 text-primary-700 font-bold"
+        >
+          {{ selectedUsers.length }}
+        </span>
+        <span class="text-primary-900 font-medium">user(s) selected</span>
+
+        <Button
+          icon="pi pi-times"
+          severity="secondary"
+          text
+          rounded
+          class="!w-8 !h-8 ml-2"
+          v-tooltip.top="'Clear selection'"
+          @click="selectedUsers = []"
+        />
+      </div>
+
+      <Button
+        label="Submit group creation"
+        icon="pi pi-users"
+        :disabled="selectedUsers.length < 2"
+        @click="handleGroupCreationClick"
+      />
+    </div>
+
     <div
       class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
     >
@@ -100,18 +157,30 @@ const filteredUsers = computed(() => {
       No users found.
     </div>
 
-    <div v-else class="flex flex-col gap-3">
+    <div
+      v-else
+      class="flex flex-col gap-3 max-h-64 overflow-y-auto pr-2 custom-scrollbar"
+    >
       <div
         v-for="user in filteredUsers"
         :key="user.id"
-        class="flex items-center justify-between p-4 border border-gray-100 rounded-xl hover:shadow-sm transition-shadow bg-gray-50"
+        class="flex items-center justify-between p-4 border rounded-xl hover:shadow-sm transition-all"
+        :class="
+          selectedUsers.includes(user.user_id)
+            ? 'bg-primary-50 border-primary-200'
+            : 'bg-gray-50 border-gray-100'
+        "
       >
         <div class="flex items-center gap-4">
           <Avatar
             icon="pi pi-user"
             shape="circle"
             size="large"
-            class="bg-gray-200 text-gray-500"
+            :class="
+              selectedUsers.includes(user.user_id)
+                ? 'bg-primary-100 text-primary-600'
+                : 'bg-gray-200 text-gray-500'
+            "
           />
           <div class="flex flex-col">
             <span class="font-bold text-gray-900">
@@ -120,11 +189,13 @@ const filteredUsers = computed(() => {
               </template>
               <template v-else-if="user.email">
                 {{ user.email }}
-                <span class="text-xs text-red-500">Profile incomplete</span>
+                <span class="text-xs text-red-500 ml-2 font-normal"
+                  >Profile incomplete</span
+                >
               </template>
               <template v-else> New User </template>
             </span>
-            <span class="text-xs text-gray-500 flex items-center gap-1">
+            <span class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
               <i class="pi pi-map-marker text-[10px]"></i>
               {{
                 user.city || user.country
@@ -140,12 +211,23 @@ const filteredUsers = computed(() => {
 
         <div class="flex items-center gap-2">
           <Button
+            v-if="selectedUsers.includes(user.user_id)"
+            icon="pi pi-check"
+            severity="success"
+            rounded
+            v-tooltip.top="'Remove from selection'"
+            @click="toggleUserSelection(user.user_id)"
+          />
+          <Button
+            v-else
             icon="pi pi-user-plus"
             severity="secondary"
             text
             rounded
             v-tooltip.top="'Add to group'"
+            @click="toggleUserSelection(user.user_id)"
           />
+
           <Button
             icon="pi pi-ellipsis-h"
             severity="secondary"
@@ -158,3 +240,33 @@ const filteredUsers = computed(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-in-out;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #e5e7eb;
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #d1d5db;
+}
+</style>
